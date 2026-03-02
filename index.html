@@ -1,391 +1,225 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Hesap Silme Talebi</title>
+  <title>App Review</title>
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --bg:#0a0a0f;--surface:#111118;--border:#1e1e2e;--accent:#7c3aed;--accent2:#a855f7;--text:#f0f0f8;--muted:#6b6b88;--input-bg:#16161f; }
+    body { background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem 1rem;position:relative;overflow-x:hidden; }
+    body::before { content:'';position:fixed;top:-200px;left:50%;transform:translateX(-50%);width:700px;height:700px;background:radial-gradient(circle,rgba(124,58,237,.12) 0%,transparent 70%);pointer-events:none;z-index:0; }
+    .container { width:100%;max-width:520px;position:relative;z-index:1;animation:fadeUp .6s ease both; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+    .header { text-align:center;margin-bottom:2.5rem; }
+    .icon-wrap { width:72px;height:72px;margin:0 auto 1.2rem;background:linear-gradient(135deg,rgba(124,58,237,.25),rgba(168,85,247,.1));border:1px solid rgba(124,58,237,.4);border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:2rem; }
+    h1 { font-family:'Syne',sans-serif;font-weight:800;font-size:2rem;letter-spacing:-.03em;background:linear-gradient(135deg,#fff 40%,var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text; }
+    .subtitle { margin-top:.5rem;color:var(--muted);font-size:.9rem;line-height:1.6; }
+    .card { background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:2rem; }
 
-    :root {
-      --bg: #0a0a0f;
-      --surface: #111118;
-      --border: #1e1e2e;
-      --accent: #ff3b5c;
-      --accent2: #ff7b5c;
-      --text: #f0f0f8;
-      --muted: #6b6b88;
-      --input-bg: #16161f;
+    .field { margin-bottom:1.4rem; }
+    .field-label { display:block;font-size:.78rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem; }
+    input, select, textarea { width:100%;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.95rem;padding:.75rem 1rem;outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none; }
+    input:focus, select:focus, textarea:focus { border-color:rgba(124,58,237,.5);box-shadow:0 0 0 3px rgba(124,58,237,.1); }
+    select { cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%236b6b88' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 1rem center;padding-right:2.5rem; }
+    select option { background:#16161f; }
+    textarea { resize:vertical;min-height:110px; }
+
+    /* Star Rating */
+    .star-group { display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:6px;margin-bottom:.25rem; }
+    .star-group input { display:none; }
+    .star-group label {
+      font-size:2.2rem;cursor:pointer;color:#2a2a3e;
+      transition:color .15s, transform .15s;
+      line-height:1;
     }
+    .star-group label:hover,
+    .star-group label:hover ~ label,
+    .star-group input:checked ~ label { color:#f59e0b; }
+    .star-group label:hover { transform:scale(1.15); }
+    .star-hint { font-size:.78rem;color:var(--muted);margin-top:.3rem; }
 
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'DM Sans', sans-serif;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 2rem 1rem;
-      position: relative;
-      overflow-x: hidden;
+    /* Category chips */
+    .chip-group { display:flex;flex-wrap:wrap;gap:.5rem; }
+    .chip-group input[type="checkbox"] { display:none; }
+    .chip-group label {
+      padding:.4rem .9rem;border-radius:999px;font-size:.82rem;cursor:pointer;
+      background:var(--input-bg);border:1px solid var(--border);color:var(--muted);
+      transition:all .15s;user-select:none;
     }
-
-    /* Background glow */
-    body::before {
-      content: '';
-      position: fixed;
-      top: -200px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 700px;
-      height: 700px;
-      background: radial-gradient(circle, rgba(255,59,92,0.12) 0%, transparent 70%);
-      pointer-events: none;
-      z-index: 0;
+    .chip-group input:checked + label {
+      background:rgba(124,58,237,.15);border-color:rgba(124,58,237,.5);color:#c4b5fd;
     }
+    .chip-group label:hover { border-color:rgba(124,58,237,.3);color:var(--text); }
 
-    .container {
-      width: 100%;
-      max-width: 520px;
-      position: relative;
-      z-index: 1;
-      animation: fadeUp 0.6s ease both;
-    }
+    .divider { border:none;border-top:1px solid var(--border);margin:1.8rem 0; }
 
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(24px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
+    .btn { width:100%;padding:.9rem;border:none;border-radius:12px;font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;cursor:pointer;transition:all .2s; }
+    .btn-primary { background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;letter-spacing:.02em; }
+    .btn-primary:hover { transform:translateY(-1px);box-shadow:0 8px 24px rgba(124,58,237,.4); }
+    .btn-primary:active { transform:translateY(0); }
+    .btn-primary:disabled { opacity:.4;cursor:not-allowed;transform:none;box-shadow:none; }
 
-    .header {
-      text-align: center;
-      margin-bottom: 2.5rem;
-    }
+    /* Success view */
+    .success-view { display:none;text-align:center;padding:1rem 0; }
+    .success-view .check { width:80px;height:80px;margin:0 auto 1.5rem;background:rgba(124,58,237,.15);border:1px solid rgba(124,58,237,.3);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.4rem;animation:popIn .5s cubic-bezier(.34,1.56,.64,1) both; }
+    @keyframes popIn { from{transform:scale(0);opacity:0} to{transform:scale(1);opacity:1} }
+    .success-view h2 { font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;margin-bottom:.5rem; }
+    .success-view p { color:var(--muted);font-size:.9rem;line-height:1.7; }
+    .success-stars { font-size:2rem;margin:1rem 0;letter-spacing:4px; }
 
-    .icon-wrap {
-      width: 72px;
-      height: 72px;
-      margin: 0 auto 1.2rem;
-      background: linear-gradient(135deg, rgba(255,59,92,0.2), rgba(255,123,92,0.1));
-      border: 1px solid rgba(255,59,92,0.3);
-      border-radius: 20px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 2rem;
-    }
-
-    h1 {
-      font-family: 'Syne', sans-serif;
-      font-weight: 800;
-      font-size: 2rem;
-      letter-spacing: -0.03em;
-      background: linear-gradient(135deg, #fff 40%, var(--accent));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-
-    .subtitle {
-      margin-top: 0.5rem;
-      color: var(--muted);
-      font-size: 0.9rem;
-      line-height: 1.6;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 2rem;
-    }
-
-    .warning-bar {
-      background: rgba(255,59,92,0.08);
-      border: 1px solid rgba(255,59,92,0.2);
-      border-radius: 12px;
-      padding: 1rem 1.2rem;
-      margin-bottom: 1.8rem;
-      font-size: 0.82rem;
-      color: #ff7b95;
-      line-height: 1.6;
-      display: flex;
-      gap: 0.8rem;
-      align-items: flex-start;
-    }
-
-    .warning-bar span:first-child { font-size: 1.1rem; flex-shrink: 0; }
-
-    .field { margin-bottom: 1.4rem; }
-
-    label {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: 500;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 0.5rem;
-    }
-
-    input, select, textarea {
-      width: 100%;
-      background: var(--input-bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      color: var(--text);
-      font-family: 'DM Sans', sans-serif;
-      font-size: 0.95rem;
-      padding: 0.75rem 1rem;
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-      -webkit-appearance: none;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      border-color: rgba(255,59,92,0.5);
-      box-shadow: 0 0 0 3px rgba(255,59,92,0.1);
-    }
-
-    select {
-      cursor: pointer;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%236b6b88' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 1rem center;
-      padding-right: 2.5rem;
-    }
-
-    select option { background: #16161f; }
-
-    textarea { resize: vertical; min-height: 100px; }
-
-    .checkbox-group {
-      display: flex;
-      align-items: flex-start;
-      gap: 0.75rem;
-      padding: 1rem;
-      background: var(--input-bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      cursor: pointer;
-      transition: border-color 0.2s;
-    }
-
-    .checkbox-group:hover { border-color: rgba(255,59,92,0.3); }
-
-    .checkbox-group input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      min-width: 18px;
-      padding: 0;
-      margin-top: 2px;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-
-    .checkbox-group p {
-      font-size: 0.85rem;
-      color: var(--muted);
-      line-height: 1.5;
-    }
-
-    .checkbox-group p strong { color: var(--text); }
-
-    .divider {
-      border: none;
-      border-top: 1px solid var(--border);
-      margin: 1.8rem 0;
-    }
-
-    .btn {
-      width: 100%;
-      padding: 0.9rem;
-      border: none;
-      border-radius: 12px;
-      font-family: 'Syne', sans-serif;
-      font-weight: 700;
-      font-size: 1rem;
-      cursor: pointer;
-      transition: all 0.2s;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .btn-danger {
-      background: linear-gradient(135deg, #ff3b5c, #ff6b3b);
-      color: #fff;
-      letter-spacing: 0.02em;
-    }
-
-    .btn-danger:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 8px 24px rgba(255,59,92,0.35);
-    }
-
-    .btn-danger:active { transform: translateY(0); }
-
-    .btn-danger:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-      transform: none;
-      box-shadow: none;
-    }
-
-    /* Success state */
-    .success-view {
-      display: none;
-      text-align: center;
-      padding: 1rem 0;
-    }
-
-    .success-view .check {
-      width: 72px;
-      height: 72px;
-      margin: 0 auto 1.5rem;
-      background: rgba(34,197,94,0.15);
-      border: 1px solid rgba(34,197,94,0.3);
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 2rem;
-    }
-
-    .success-view h2 {
-      font-family: 'Syne', sans-serif;
-      font-size: 1.4rem;
-      font-weight: 700;
-      margin-bottom: 0.5rem;
-    }
-
-    .success-view p { color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
-
-    .footer {
-      text-align: center;
-      margin-top: 1.5rem;
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .footer a { color: var(--accent); text-decoration: none; }
-    .footer a:hover { text-decoration: underline; }
-
-    @media (max-width: 480px) {
-      h1 { font-size: 1.6rem; }
-      .card { padding: 1.5rem; }
-    }
+    .footer { text-align:center;margin-top:1.5rem;font-size:.78rem;color:var(--muted); }
+    .footer a { color:var(--accent2);text-decoration:none; }
+    .footer a:hover { text-decoration:underline; }
+    @media(max-width:480px){ h1{font-size:1.6rem} .card{padding:1.5rem} .star-group label{font-size:1.9rem} }
   </style>
 </head>
 <body>
+
 <div class="container">
   <div class="header">
-    <div class="icon-wrap">🗑️</div>
-    <h1>Hesap Silme Talebi</h1>
-    <p class="subtitle">Hesabınızı ve tüm verilerinizi kalıcı olarak silmek için<br>aşağıdaki formu doldurun.</p>
+    <div class="icon-wrap">⭐</div>
+    <h1>App Review</h1>
+    <p class="subtitle">Share your experience with us.<br>Your feedback helps us make the app better.</p>
   </div>
 
   <div class="card">
-    <!-- Form -->
+
     <div id="formView">
-      <div class="warning-bar">
-        <span>⚠️</span>
-        <span>Bu işlem <strong>geri alınamaz.</strong> Hesabınız, profil bilgileriniz ve tüm verileriniz kalıcı olarak silinecektir. Talebiniz 7 iş günü içinde işleme alınacaktır.</span>
-      </div>
+      <form
+        id="reviewForm"
+        action="https://formspree.io/f/xjgeqwoo"
+        method="POST"
+      >
+        <input type="hidden" name="_subject" id="hiddenSubject" value="New App Review"/>
+        <input type="hidden" name="_replyto" id="hiddenReplyto"/>
 
-      <div class="field">
-        <label>Ad Soyad</label>
-        <input type="text" id="name" placeholder="Adınız Soyadınız" autocomplete="name"/>
-      </div>
+        <div class="field">
+          <span class="field-label">Full Name</span>
+          <input type="text" id="name" name="Full Name" placeholder="Your full name" autocomplete="name"/>
+        </div>
 
-      <div class="field">
-        <label>E-posta Adresi</label>
-        <input type="email" id="email" placeholder="ornek@email.com" autocomplete="email"/>
-      </div>
+        <div class="field">
+          <span class="field-label">Email Address</span>
+          <input type="email" id="email" name="User Email" placeholder="example@email.com" autocomplete="email"/>
+        </div>
 
-      <div class="field">
-        <label>Uygulama Hesap ID / Kullanıcı Adı</label>
-        <input type="text" id="userid" placeholder="Uygulamadaki kullanıcı adınız veya ID"/>
-      </div>
+        <div class="field">
+          <span class="field-label">Overall Rating</span>
+          <div class="star-group">
+            <input type="radio" id="s5" name="Rating" value="5 Stars ⭐⭐⭐⭐⭐"/>
+            <label for="s5" title="Excellent">★</label>
+            <input type="radio" id="s4" name="Rating" value="4 Stars ⭐⭐⭐⭐"/>
+            <label for="s4" title="Good">★</label>
+            <input type="radio" id="s3" name="Rating" value="3 Stars ⭐⭐⭐"/>
+            <label for="s3" title="Average">★</label>
+            <input type="radio" id="s2" name="Rating" value="2 Stars ⭐⭐"/>
+            <label for="s2" title="Poor">★</label>
+            <input type="radio" id="s1" name="Rating" value="1 Star ⭐"/>
+            <label for="s1" title="Very Poor">★</label>
+          </div>
+          <div class="star-hint" id="starHint">Select a rating</div>
+        </div>
 
-      <div class="field">
-        <label>Silme Nedeni</label>
-        <select id="reason">
-          <option value="" disabled selected>Bir neden seçin</option>
-          <option value="privacy">Gizlilik endişeleri</option>
-          <option value="notusing">Uygulamayı artık kullanmıyorum</option>
-          <option value="alternative">Alternatif bir uygulama kullanıyorum</option>
-          <option value="issue">Teknik sorunlar</option>
-          <option value="other">Diğer</option>
-        </select>
-      </div>
+        <div class="field">
+          <span class="field-label">What did you like most?</span>
+          <div class="chip-group">
+            <input type="checkbox" id="c1" name="Feature_Design" value="Design"/>
+            <label for="c1">🎨 Design</label>
+            <input type="checkbox" id="c2" name="Feature_Speed" value="Speed"/>
+            <label for="c2">⚡ Speed</label>
+            <input type="checkbox" id="c3" name="Feature_Usability" value="Ease of Use"/>
+            <label for="c3">🖐 Ease of Use</label>
+            <input type="checkbox" id="c4" name="Feature_Features" value="Features"/>
+            <label for="c4">✨ Features</label>
+            <input type="checkbox" id="c5" name="Feature_Security" value="Security"/>
+            <label for="c5">🔒 Security</label>
+            <input type="checkbox" id="c6" name="Feature_Support" value="Support"/>
+            <label for="c6">💬 Support</label>
+          </div>
+        </div>
 
-      <div class="field">
-        <label>Açıklama (İsteğe Bağlı)</label>
-        <textarea id="note" placeholder="Ek bir şey belirtmek ister misiniz?"></textarea>
-      </div>
+        <div class="field">
+          <span class="field-label">Review Category</span>
+          <select id="category" name="Category">
+            <option value="" disabled selected>Select a category</option>
+            <option value="General Experience">General Experience</option>
+            <option value="User Interface">User Interface</option>
+            <option value="Performance">Performance</option>
+            <option value="Customer Support">Customer Support</option>
+            <option value="Pricing">Pricing</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
 
-      <hr class="divider"/>
+        <div class="field">
+          <span class="field-label">Your Review</span>
+          <textarea id="review" name="Comment" placeholder="Tell us more about your experience..."></textarea>
+        </div>
 
-      <div class="field">
-        <label class="checkbox-group" for="confirm">
-          <input type="checkbox" id="confirm"/>
-          <p><strong>Okudum ve onaylıyorum:</strong> Hesabımın ve tüm ilişkili verilerimin kalıcı olarak silineceğini anlıyorum. Bu işlemin geri alınamayacağını kabul ediyorum.</p>
-        </label>
-      </div>
+        <hr class="divider"/>
 
-      <button class="btn btn-danger" id="submitBtn" disabled onclick="handleSubmit()">
-        Hesabımı Sil
-      </button>
+        <button type="submit" class="btn btn-primary" id="submitBtn">Submit Review ✦</button>
+      </form>
     </div>
 
-    <!-- Success -->
     <div class="success-view" id="successView">
-      <div class="check">✓</div>
-      <h2>Talebiniz Alındı</h2>
-      <p>Hesap silme talebiniz başarıyla iletildi.<br>7 iş günü içinde e-posta adresinize bildirim gönderilecektir.</p>
+      <div class="check">🎉</div>
+      <h2>Thank You!</h2>
+      <div class="success-stars" id="successStars">⭐⭐⭐⭐⭐</div>
+      <p>Your review has been successfully submitted.<br>Your feedback is very valuable to us!</p>
     </div>
+
   </div>
 
   <div class="footer">
-    Sorularınız için <a href="mailto:destek@uygulamaniz.com">destek@uygulamaniz.com</a> adresine ulaşabilirsiniz.
+    For questions: <a href="mailto:bkarapelit48@gmail.com">bkarapelit48@gmail.com</a>
   </div>
 </div>
 
 <script>
-  const confirmBox = document.getElementById('confirm');
-  const submitBtn = document.getElementById('submitBtn');
+  const starLabels = ['', 'Very Poor 😞', 'Poor 😕', 'Average 😐', 'Good 😊', 'Excellent 🤩'];
+  const starEmojis = ['', '⭐', '⭐⭐', '⭐⭐⭐', '⭐⭐⭐⭐', '⭐⭐⭐⭐⭐'];
 
-  confirmBox.addEventListener('change', () => {
-    submitBtn.disabled = !confirmBox.checked;
+  document.querySelectorAll('.star-group input').forEach(input => {
+    input.addEventListener('change', function () {
+      const val = parseInt(this.value);
+      document.getElementById('starHint').textContent = starLabels[val] || 'Select a rating';
+    });
   });
 
-  function handleSubmit() {
+  document.getElementById('reviewForm').addEventListener('submit', function (e) {
     const name   = document.getElementById('name').value.trim();
     const email  = document.getElementById('email').value.trim();
-    const userid = document.getElementById('userid').value.trim();
-    const reason = document.getElementById('reason').value;
+    const puan   = document.querySelector('input[name="Rating"]:checked');
+    const review = document.getElementById('review').value.trim();
 
-    if (!name || !email || !userid || !reason) {
-      alert('Lütfen zorunlu alanları doldurun.');
-      return;
+    if (!name || !email) { e.preventDefault(); alert('Please fill in the name and email fields.'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { e.preventDefault(); alert('Please enter a valid email address.'); return; }
+    if (!puan) { e.preventDefault(); alert('Please select a rating.'); return; }
+    if (!review) { e.preventDefault(); alert('Please write your review.'); return; }
+
+    document.getElementById('hiddenSubject').value = 'New Review - ' + name + ' (' + puan.value + ')';
+    document.getElementById('hiddenReplyto').value = email;
+
+    sessionStorage.setItem('reviewStars', puan.value.charAt(0));
+
+    const btn = document.getElementById('submitBtn');
+    btn.textContent = 'Sending...';
+    btn.disabled = true;
+  });
+
+  if (new URLSearchParams(location.search).get('sent') === '1') {
+    document.getElementById('formView').style.display    = 'none';
+    document.getElementById('successView').style.display = 'block';
+    const savedStars = sessionStorage.getItem('reviewStars');
+    if (savedStars) {
+      const n = parseInt(savedStars);
+      document.getElementById('successStars').textContent = starEmojis[n] || '⭐⭐⭐⭐⭐';
     }
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      alert('Geçerli bir e-posta adresi girin.');
-      return;
-    }
-
-    // === Buraya backend entegrasyonunuzu ekleyin ===
-    // Örnek: fetch('/api/delete-account', { method: 'POST', body: JSON.stringify({...}) })
-
-    document.getElementById('formView').style.display = 'none';
-    const sv = document.getElementById('successView');
-    sv.style.display = 'block';
-    sv.style.animation = 'fadeUp 0.5s ease both';
   }
 </script>
+
 </body>
 </html>
