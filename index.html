@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hesap Silme Talebi</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --border: #1e1e2e;
+      --accent: #ff3b5c;
+      --accent2: #ff7b5c;
+      --text: #f0f0f8;
+      --muted: #6b6b88;
+      --input-bg: #16161f;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Background glow */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -200px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 700px;
+      height: 700px;
+      background: radial-gradient(circle, rgba(255,59,92,0.12) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+      position: relative;
+      z-index: 1;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .icon-wrap {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 1.2rem;
+      background: linear-gradient(135deg, rgba(255,59,92,0.2), rgba(255,123,92,0.1));
+      border: 1px solid rgba(255,59,92,0.3);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 2rem;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #fff 40%, var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      margin-top: 0.5rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2rem;
+    }
+
+    .warning-bar {
+      background: rgba(255,59,92,0.08);
+      border: 1px solid rgba(255,59,92,0.2);
+      border-radius: 12px;
+      padding: 1rem 1.2rem;
+      margin-bottom: 1.8rem;
+      font-size: 0.82rem;
+      color: #ff7b95;
+      line-height: 1.6;
+      display: flex;
+      gap: 0.8rem;
+      align-items: flex-start;
+    }
+
+    .warning-bar span:first-child { font-size: 1.1rem; flex-shrink: 0; }
+
+    .field { margin-bottom: 1.4rem; }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      padding: 0.75rem 1rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      -webkit-appearance: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: rgba(255,59,92,0.5);
+      box-shadow: 0 0 0 3px rgba(255,59,92,0.1);
+    }
+
+    select {
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%236b6b88' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 1rem center;
+      padding-right: 2.5rem;
+    }
+
+    select option { background: #16161f; }
+
+    textarea { resize: vertical; min-height: 100px; }
+
+    .checkbox-group {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 1rem;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    .checkbox-group:hover { border-color: rgba(255,59,92,0.3); }
+
+    .checkbox-group input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      min-width: 18px;
+      padding: 0;
+      margin-top: 2px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .checkbox-group p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .checkbox-group p strong { color: var(--text); }
+
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 1.8rem 0;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 0.9rem;
+      border: none;
+      border-radius: 12px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #ff3b5c, #ff6b3b);
+      color: #fff;
+      letter-spacing: 0.02em;
+    }
+
+    .btn-danger:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(255,59,92,0.35);
+    }
+
+    .btn-danger:active { transform: translateY(0); }
+
+    .btn-danger:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* Success state */
+    .success-view {
+      display: none;
+      text-align: center;
+      padding: 1rem 0;
+    }
+
+    .success-view .check {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 1.5rem;
+      background: rgba(34,197,94,0.15);
+      border: 1px solid rgba(34,197,94,0.3);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+    }
+
+    .success-view h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .success-view p { color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
+
+    .footer {
+      text-align: center;
+      margin-top: 1.5rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .footer a { color: var(--accent); text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 480px) {
+      h1 { font-size: 1.6rem; }
+      .card { padding: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="icon-wrap">🗑️</div>
+    <h1>Hesap Silme Talebi</h1>
+    <p class="subtitle">Hesabınızı ve tüm verilerinizi kalıcı olarak silmek için<br>aşağıdaki formu doldurun.</p>
+  </div>
+
+  <div class="card">
+    <!-- Form -->
+    <div id="formView">
+      <div class="warning-bar">
+        <span>⚠️</span>
+        <span>Bu işlem <strong>geri alınamaz.</strong> Hesabınız, profil bilgileriniz ve tüm verileriniz kalıcı olarak silinecektir. Talebiniz 7 iş günü içinde işleme alınacaktır.</span>
+      </div>
+
+      <div class="field">
+        <label>Ad Soyad</label>
+        <input type="text" id="name" placeholder="Adınız Soyadınız" autocomplete="name"/>
+      </div>
+
+      <div class="field">
+        <label>E-posta Adresi</label>
+        <input type="email" id="email" placeholder="ornek@email.com" autocomplete="email"/>
+      </div>
+
+      <div class="field">
+        <label>Uygulama Hesap ID / Kullanıcı Adı</label>
+        <input type="text" id="userid" placeholder="Uygulamadaki kullanıcı adınız veya ID"/>
+      </div>
+
+      <div class="field">
+        <label>Silme Nedeni</label>
+        <select id="reason">
+          <option value="" disabled selected>Bir neden seçin</option>
+          <option value="privacy">Gizlilik endişeleri</option>
+          <option value="notusing">Uygulamayı artık kullanmıyorum</option>
+          <option value="alternative">Alternatif bir uygulama kullanıyorum</option>
+          <option value="issue">Teknik sorunlar</option>
+          <option value="other">Diğer</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Açıklama (İsteğe Bağlı)</label>
+        <textarea id="note" placeholder="Ek bir şey belirtmek ister misiniz?"></textarea>
+      </div>
+
+      <hr class="divider"/>
+
+      <div class="field">
+        <label class="checkbox-group" for="confirm">
+          <input type="checkbox" id="confirm"/>
+          <p><strong>Okudum ve onaylıyorum:</strong> Hesabımın ve tüm ilişkili verilerimin kalıcı olarak silineceğini anlıyorum. Bu işlemin geri alınamayacağını kabul ediyorum.</p>
+        </label>
+      </div>
+
+      <button class="btn btn-danger" id="submitBtn" disabled onclick="handleSubmit()">
+        Hesabımı Sil
+      </button>
+    </div>
+
+    <!-- Success -->
+    <div class="success-view" id="successView">
+      <div class="check">✓</div>
+      <h2>Talebiniz Alındı</h2>
+      <p>Hesap silme talebiniz başarıyla iletildi.<br>7 iş günü içinde e-posta adresinize bildirim gönderilecektir.</p>
+    </div>
+  </div>
+
+  <div class="footer">
+    Sorularınız için <a href="mailto:destek@uygulamaniz.com">destek@uygulamaniz.com</a> adresine ulaşabilirsiniz.
+  </div>
+</div>
+
+<script>
+  const confirmBox = document.getElementById('confirm');
+  const submitBtn = document.getElementById('submitBtn');
+
+  confirmBox.addEventListener('change', () => {
+    submitBtn.disabled = !confirmBox.checked;
+  });
+
+  function handleSubmit() {
+    const name   = document.getElementById('name').value.trim();
+    const email  = document.getElementById('email').value.trim();
+    const userid = document.getElementById('userid').value.trim();
+    const reason = document.getElementById('reason').value;
+
+    if (!name || !email || !userid || !reason) {
+      alert('Lütfen zorunlu alanları doldurun.');
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      alert('Geçerli bir e-posta adresi girin.');
+      return;
+    }
+
+    // === Buraya backend entegrasyonunuzu ekleyin ===
+    // Örnek: fetch('/api/delete-account', { method: 'POST', body: JSON.stringify({...}) })
+
+    document.getElementById('formView').style.display = 'none';
+    const sv = document.getElementById('successView');
+    sv.style.display = 'block';
+    sv.style.animation = 'fadeUp 0.5s ease both';
+  }
+</script>
+</body>
+</html>
