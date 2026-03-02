@@ -1,1 +1,1 @@
-# -expense-subscription-tracker-profile-delete-form
+# expense-subscription-tracker-profile-delete-form
