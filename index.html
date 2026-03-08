@@ -1,174 +1,274 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>App Review</title>
+  <title>Delete Account</title>
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root { --bg:#0a0a0f;--surface:#111118;--border:#1e1e2e;--accent:#7c3aed;--accent2:#a855f7;--text:#f0f0f8;--muted:#6b6b88;--input-bg:#16161f; }
+    :root {
+      --bg:#0a0a0f; --surface:#111118; --border:#1e1e2e;
+      --accent:#7c3aed; --accent2:#a855f7;
+      --text:#f0f0f8; --muted:#6b6b88; --input-bg:#16161f;
+      --red:#ef4444; --red-bg:rgba(239,68,68,.1); --red-border:rgba(239,68,68,.25);
+    }
+
     body { background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem 1rem;position:relative;overflow-x:hidden; }
     body::before { content:'';position:fixed;top:-200px;left:50%;transform:translateX(-50%);width:700px;height:700px;background:radial-gradient(circle,rgba(124,58,237,.12) 0%,transparent 70%);pointer-events:none;z-index:0; }
+
     .container { width:100%;max-width:520px;position:relative;z-index:1;animation:fadeUp .6s ease both; }
     @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+
+    /* Header */
     .header { text-align:center;margin-bottom:2.5rem; }
-    .icon-wrap { width:72px;height:72px;margin:0 auto 1.2rem;background:linear-gradient(135deg,rgba(124,58,237,.25),rgba(168,85,247,.1));border:1px solid rgba(124,58,237,.4);border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:2rem; }
-    h1 { font-family:'Syne',sans-serif;font-weight:800;font-size:2rem;letter-spacing:-.03em;background:linear-gradient(135deg,#fff 40%,var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text; }
+    .icon-wrap { width:72px;height:72px;margin:0 auto 1.2rem;background:linear-gradient(135deg,rgba(239,68,68,.2),rgba(239,68,68,.08));border:1px solid rgba(239,68,68,.35);border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:2rem; }
+    h1 { font-family:'Syne',sans-serif;font-weight:800;font-size:2rem;letter-spacing:-.03em;background:linear-gradient(135deg,#fff 40%,#f87171);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text; }
     .subtitle { margin-top:.5rem;color:var(--muted);font-size:.9rem;line-height:1.6; }
+
+    /* Card */
     .card { background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:2rem; }
 
+    /* Fields */
     .field { margin-bottom:1.4rem; }
     .field-label { display:block;font-size:.78rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem; }
-    input, select, textarea { width:100%;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.95rem;padding:.75rem 1rem;outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none; }
-    input:focus, select:focus, textarea:focus { border-color:rgba(124,58,237,.5);box-shadow:0 0 0 3px rgba(124,58,237,.1); }
+    input[type="text"], input[type="email"], input[type="password"], select, textarea {
+      width:100%;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;
+      color:var(--text);font-family:'DM Sans',sans-serif;font-size:.95rem;
+      padding:.75rem 1rem;outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;
+    }
+    input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focus,
+    select:focus, textarea:focus {
+      border-color:rgba(124,58,237,.5);box-shadow:0 0 0 3px rgba(124,58,237,.1);
+    }
     select { cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%236b6b88' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 1rem center;padding-right:2.5rem; }
     select option { background:#16161f; }
     textarea { resize:vertical;min-height:110px; }
 
-    /* Star Rating */
-    .star-group { display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:6px;margin-bottom:.25rem; }
-    .star-group input { display:none; }
-    .star-group label {
-      font-size:2.2rem;cursor:pointer;color:#2a2a3e;
-      transition:color .15s, transform .15s;
-      line-height:1;
-    }
-    .star-group label:hover,
-    .star-group label:hover ~ label,
-    .star-group input:checked ~ label { color:#f59e0b; }
-    .star-group label:hover { transform:scale(1.15); }
-    .star-hint { font-size:.78rem;color:var(--muted);margin-top:.3rem; }
+    /* Password toggle */
+    .input-wrap { position:relative;display:flex;align-items:center; }
+    .input-wrap input { padding-right:2.8rem; }
+    .toggle-pw { position:absolute;right:12px;background:none;border:none;cursor:pointer;color:var(--muted);display:flex;align-items:center;transition:color .15s;padding:0; }
+    .toggle-pw:hover { color:var(--text); }
+    .toggle-pw svg { width:20px;height:20px; }
 
-    /* Category chips */
+    /* Warning banner */
+    .warning-banner { background:var(--red-bg);border:1px solid var(--red-border);border-radius:12px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start;margin-bottom:1.4rem; }
+    .warning-icon { font-size:20px;flex-shrink:0;line-height:1.3; }
+    .warning-title { font-size:.92rem;font-weight:600;color:var(--red);margin-bottom:4px; }
+    .warning-desc { font-size:.83rem;color:var(--muted);line-height:1.55; }
+
+    /* Delete list */
+    .delete-list { background:var(--input-bg);border:1px solid var(--border);border-radius:10px;overflow:hidden; }
+    .delete-item { display:flex;align-items:flex-start;gap:10px;padding:11px 14px;position:relative; }
+    .delete-item+.delete-item::before { content:'';position:absolute;top:0;left:14px;right:14px;height:1px;background:var(--border); }
+    .delete-dot { width:7px;height:7px;background:var(--red);border-radius:50%;flex-shrink:0;margin-top:5px; }
+    .delete-item-title { font-size:.93rem;font-weight:500;color:var(--text);line-height:1.3; }
+    .delete-item-sub { font-size:.78rem;color:var(--muted);margin-top:2px; }
+    .section-footer { font-size:.78rem;color:var(--muted);margin-top:.45rem;line-height:1.5; }
+    .section-footer a { color:var(--accent2);text-decoration:none; }
+    .section-footer a:hover { text-decoration:underline; }
+
+    /* Chip group */
     .chip-group { display:flex;flex-wrap:wrap;gap:.5rem; }
     .chip-group input[type="checkbox"] { display:none; }
-    .chip-group label {
-      padding:.4rem .9rem;border-radius:999px;font-size:.82rem;cursor:pointer;
-      background:var(--input-bg);border:1px solid var(--border);color:var(--muted);
-      transition:all .15s;user-select:none;
-    }
-    .chip-group input:checked + label {
-      background:rgba(124,58,237,.15);border-color:rgba(124,58,237,.5);color:#c4b5fd;
-    }
-    .chip-group label:hover { border-color:rgba(124,58,237,.3);color:var(--text); }
+    .chip-group label { padding:.4rem .9rem;border-radius:999px;font-size:.82rem;cursor:pointer;background:var(--input-bg);border:1px solid var(--border);color:var(--muted);transition:all .15s;user-select:none; }
+    .chip-group input:checked + label { background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.45);color:#fca5a5; }
+    .chip-group label:hover { border-color:rgba(239,68,68,.3);color:var(--text); }
+
+    /* Confirm checkbox */
+    .checkbox-row { display:flex;align-items:center;gap:12px;background:var(--input-bg);border:1px solid var(--border);border-radius:10px;padding:.85rem 1rem;cursor:pointer;transition:border-color .2s; }
+    .checkbox-row:hover { border-color:rgba(239,68,68,.3); }
+    .ios-checkbox { width:22px;height:22px;border-radius:50%;border:1.5px solid var(--muted);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s; }
+    .ios-checkbox.checked { background:var(--red);border-color:var(--red); }
+    .ios-checkbox svg { width:11px;height:11px;opacity:0;transition:opacity .15s; }
+    .ios-checkbox.checked svg { opacity:1; }
+    .checkbox-label { flex:1;font-size:.88rem;color:var(--muted);line-height:1.45; }
 
     .divider { border:none;border-top:1px solid var(--border);margin:1.8rem 0; }
 
-    .btn { width:100%;padding:.9rem;border:none;border-radius:12px;font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;cursor:pointer;transition:all .2s; }
-    .btn-primary { background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;letter-spacing:.02em; }
-    .btn-primary:hover { transform:translateY(-1px);box-shadow:0 8px 24px rgba(124,58,237,.4); }
-    .btn-primary:active { transform:translateY(0); }
-    .btn-primary:disabled { opacity:.4;cursor:not-allowed;transform:none;box-shadow:none; }
+    /* Buttons */
+    .btn { width:100%;padding:.9rem;border:none;border-radius:12px;font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;letter-spacing:.02em; }
+    .btn-danger { background:linear-gradient(135deg,#dc2626,#ef4444);color:#fff; }
+    .btn-danger:hover:not(:disabled) { transform:translateY(-1px);box-shadow:0 8px 24px rgba(239,68,68,.35); }
+    .btn-danger:active:not(:disabled) { transform:translateY(0); }
+    .btn-danger:disabled { opacity:.4;cursor:not-allowed;transform:none;box-shadow:none; }
+    .btn-ghost { background:var(--input-bg);border:1px solid var(--border);color:var(--accent2);margin-top:.75rem; }
+    .btn-ghost:hover { border-color:rgba(124,58,237,.4);background:rgba(124,58,237,.06); }
+
+    /* Action Sheet */
+    .overlay { display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:200;backdrop-filter:blur(4px);align-items:flex-end;justify-content:center; }
+    .overlay.visible { display:flex;animation:overlayIn .25s ease; }
+    @keyframes overlayIn { from{opacity:0} to{opacity:1} }
+    .action-sheet { width:100%;max-width:520px;padding:0 1rem 2rem;animation:sheetUp .3s cubic-bezier(.32,1,.67,1); }
+    @keyframes sheetUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+    .sheet-card { background:#1a1a28;border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:10px; }
+    .sheet-header { padding:16px;text-align:center;border-bottom:1px solid var(--border); }
+    .sheet-title { font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;color:var(--text); }
+    .sheet-message { font-size:.82rem;color:var(--muted);margin-top:4px;line-height:1.5; }
+    .sheet-btn { width:100%;padding:17px;border:none;background:none;cursor:pointer;font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700;color:var(--red);transition:background .15s; }
+    .sheet-btn:hover { background:rgba(239,68,68,.07); }
+    .sheet-cancel-btn { width:100%;padding:17px;border:1px solid var(--border);background:#1a1a28;border-radius:16px;cursor:pointer;font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700;color:var(--accent2);transition:background .15s; }
+    .sheet-cancel-btn:hover { background:rgba(124,58,237,.08); }
 
     /* Success view */
     .success-view { display:none;text-align:center;padding:1rem 0; }
-    .success-view .check { width:80px;height:80px;margin:0 auto 1.5rem;background:rgba(124,58,237,.15);border:1px solid rgba(124,58,237,.3);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.4rem;animation:popIn .5s cubic-bezier(.34,1.56,.64,1) both; }
+    .success-view .check { width:80px;height:80px;margin:0 auto 1.5rem;background:var(--red-bg);border:1px solid var(--red-border);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.4rem;animation:popIn .5s cubic-bezier(.34,1.56,.64,1) both; }
     @keyframes popIn { from{transform:scale(0);opacity:0} to{transform:scale(1);opacity:1} }
     .success-view h2 { font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;margin-bottom:.5rem; }
     .success-view p { color:var(--muted);font-size:.9rem;line-height:1.7; }
-    .success-stars { font-size:2rem;margin:1rem 0;letter-spacing:4px; }
 
     .footer { text-align:center;margin-top:1.5rem;font-size:.78rem;color:var(--muted); }
     .footer a { color:var(--accent2);text-decoration:none; }
     .footer a:hover { text-decoration:underline; }
-    @media(max-width:480px){ h1{font-size:1.6rem} .card{padding:1.5rem} .star-group label{font-size:1.9rem} }
+
+    @media(max-width:480px){ h1{font-size:1.6rem} .card{padding:1.5rem} }
   </style>
 </head>
 <body>
 
 <div class="container">
   <div class="header">
-    <div class="icon-wrap">⭐</div>
-    <h1>App Review</h1>
-    <p class="subtitle">Share your experience with us.<br>Your feedback helps us make the app better.</p>
+    <div class="icon-wrap">🗑️</div>
+    <h1>Delete Account</h1>
+    <p class="subtitle">We're sorry to see you go.<br>Please read carefully before proceeding.</p>
   </div>
 
   <div class="card">
 
+    <!-- ── Form View ── -->
     <div id="formView">
-      <form
-        id="reviewForm"
-        action="https://formspree.io/f/xjgeqwoo"
-        method="POST"
-      >
-        <input type="hidden" name="_subject" id="hiddenSubject" value="New App Review"/>
-        <input type="hidden" name="_replyto" id="hiddenReplyto"/>
+      <form id="deleteForm" action="https://formspree.io/f/xjgeqwoo" method="POST">
+        <input type="hidden" name="_subject" id="hiddenSubject" value="Account Deletion Request"/>
+        <input type="hidden" name="_replyto"  id="hiddenReplyto"/>
 
+        <!-- Warning -->
+        <div class="warning-banner">
+          <div class="warning-icon">⚠️</div>
+          <div>
+            <div class="warning-title">This action cannot be undone</div>
+            <div class="warning-desc">Deleting your account will permanently remove all your data. This process is irreversible.</div>
+          </div>
+        </div>
+
+        <!-- Full Name -->
         <div class="field">
           <span class="field-label">Full Name</span>
           <input type="text" id="name" name="Full Name" placeholder="Your full name" autocomplete="name"/>
         </div>
 
+        <!-- Email -->
         <div class="field">
           <span class="field-label">Email Address</span>
           <input type="email" id="email" name="User Email" placeholder="example@email.com" autocomplete="email"/>
         </div>
 
+        <!-- Password -->
         <div class="field">
-          <span class="field-label">Overall Rating</span>
-          <div class="star-group">
-            <input type="radio" id="s5" name="Rating" value="5 Stars ⭐⭐⭐⭐⭐"/>
-            <label for="s5" title="Excellent">★</label>
-            <input type="radio" id="s4" name="Rating" value="4 Stars ⭐⭐⭐⭐"/>
-            <label for="s4" title="Good">★</label>
-            <input type="radio" id="s3" name="Rating" value="3 Stars ⭐⭐⭐"/>
-            <label for="s3" title="Average">★</label>
-            <input type="radio" id="s2" name="Rating" value="2 Stars ⭐⭐"/>
-            <label for="s2" title="Poor">★</label>
-            <input type="radio" id="s1" name="Rating" value="1 Star ⭐"/>
-            <label for="s1" title="Very Poor">★</label>
+          <span class="field-label">Confirm Password</span>
+          <div class="input-wrap">
+            <input type="password" id="pwInput" name="Password Confirm" placeholder="Enter your password" autocomplete="current-password"/>
+            <button type="button" class="toggle-pw" onclick="togglePassword()">
+              <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
           </div>
-          <div class="star-hint" id="starHint">Select a rating</div>
         </div>
 
+        <!-- What will be deleted -->
         <div class="field">
-          <span class="field-label">What did you like most?</span>
+          <span class="field-label">Data to be Deleted</span>
+          <div class="delete-list">
+            <div class="delete-item">
+              <div class="delete-dot"></div>
+              <div><div class="delete-item-title">Profile &amp; personal info</div><div class="delete-item-sub">Name, photo, contact details</div></div>
+            </div>
+            <div class="delete-item">
+              <div class="delete-dot"></div>
+              <div><div class="delete-item-title">All content &amp; media</div><div class="delete-item-sub">Photos, videos, files</div></div>
+            </div>
+            <div class="delete-item">
+              <div class="delete-dot"></div>
+              <div><div class="delete-item-title">Messages &amp; history</div><div class="delete-item-sub">All conversation history</div></div>
+            </div>
+            <div class="delete-item">
+              <div class="delete-dot"></div>
+              <div><div class="delete-item-title">Subscriptions &amp; purchases</div><div class="delete-item-sub">Active subscriptions will be cancelled</div></div>
+            </div>
+          </div>
+          <div class="section-footer">Before deleting, you may want to <a href="#">download a copy</a> of your data.</div>
+        </div>
+
+        <!-- Reason chips -->
+        <div class="field">
+          <span class="field-label">Reason for Leaving</span>
           <div class="chip-group">
-            <input type="checkbox" id="c1" name="Feature_Design" value="Design"/>
-            <label for="c1">🎨 Design</label>
-            <input type="checkbox" id="c2" name="Feature_Speed" value="Speed"/>
-            <label for="c2">⚡ Speed</label>
-            <input type="checkbox" id="c3" name="Feature_Usability" value="Ease of Use"/>
-            <label for="c3">🖐 Ease of Use</label>
-            <input type="checkbox" id="c4" name="Feature_Features" value="Features"/>
-            <label for="c4">✨ Features</label>
-            <input type="checkbox" id="c5" name="Feature_Security" value="Security"/>
-            <label for="c5">🔒 Security</label>
-            <input type="checkbox" id="c6" name="Feature_Support" value="Support"/>
-            <label for="c6">💬 Support</label>
+            <input type="checkbox" id="r1" name="Reason_Privacy"     value="Privacy Concerns"/>
+            <label for="r1">🔒 Privacy</label>
+            <input type="checkbox" id="r2" name="Reason_Usage"       value="No Longer Using"/>
+            <label for="r2">👋 Not Using It</label>
+            <input type="checkbox" id="r3" name="Reason_Alternative" value="Found Alternative"/>
+            <label for="r3">🔀 Found Alternative</label>
+            <input type="checkbox" id="r4" name="Reason_Experience"  value="Bad Experience"/>
+            <label for="r4">😞 Bad Experience</label>
+            <input type="checkbox" id="r5" name="Reason_Cost"        value="Too Expensive"/>
+            <label for="r5">💸 Too Expensive</label>
+            <input type="checkbox" id="r6" name="Reason_Other"       value="Other"/>
+            <label for="r6">💬 Other</label>
           </div>
         </div>
 
+        <!-- Category -->
         <div class="field">
-          <span class="field-label">Review Category</span>
-          <select id="category" name="Category">
-            <option value="" disabled selected>Select a category</option>
-            <option value="General Experience">General Experience</option>
-            <option value="User Interface">User Interface</option>
-            <option value="Performance">Performance</option>
-            <option value="Customer Support">Customer Support</option>
-            <option value="Pricing">Pricing</option>
+          <span class="field-label">Account Type</span>
+          <select id="accountType" name="Account Type">
+            <option value="" disabled selected>Select account type</option>
+            <option value="Free">Free Account</option>
+            <option value="Pro">Pro Account</option>
+            <option value="Team">Team Account</option>
+            <option value="Enterprise">Enterprise Account</option>
             <option value="Other">Other</option>
           </select>
         </div>
 
+        <!-- Feedback textarea -->
         <div class="field">
-          <span class="field-label">Your Review</span>
-          <textarea id="review" name="Comment" placeholder="Tell us more about your experience..."></textarea>
+          <span class="field-label">Additional Feedback</span>
+          <textarea id="feedback" name="Feedback" placeholder="Tell us how we could have done better..."></textarea>
+        </div>
+
+        <!-- Confirm checkbox -->
+        <div class="field">
+          <span class="field-label">Confirmation</span>
+          <div class="checkbox-row" onclick="toggleCheck()">
+            <div class="ios-checkbox" id="checkbox">
+              <svg viewBox="0 0 14 10" fill="none">
+                <polyline points="1,5 5,9 13,1" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <span class="checkbox-label">I confirm that I want to permanently delete my account and all associated data.</span>
+          </div>
         </div>
 
         <hr class="divider"/>
 
-        <button type="submit" class="btn btn-primary" id="submitBtn">Submit Review ✦</button>
+        <button type="button" class="btn btn-danger" id="deleteBtn" disabled onclick="showSheet()">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3,6 5,6 21,6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/>
+          </svg>
+          Delete My Account
+        </button>
+        <button type="button" class="btn btn-ghost" onclick="window.history.back()">Cancel</button>
+
       </form>
     </div>
 
+    <!-- ── Success View ── -->
     <div class="success-view" id="successView">
-      <div class="check">🎉</div>
-      <h2>Thank You!</h2>
-      <div class="success-stars" id="successStars">⭐⭐⭐⭐⭐</div>
-      <p>Your review has been successfully submitted.<br>Your feedback is very valuable to us!</p>
+      <div class="check">🗑️</div>
+      <h2>Account Deleted</h2>
+      <p>Your account and all associated data<br>have been permanently removed.</p>
     </div>
 
   </div>
@@ -178,48 +278,75 @@
   </div>
 </div>
 
+<!-- Action Sheet -->
+<div class="overlay" id="overlay" onclick="bgClick(event)">
+  <div class="action-sheet">
+    <div class="sheet-card">
+      <div class="sheet-header">
+        <div class="sheet-title">Permanently Delete Account</div>
+        <div class="sheet-message">This action cannot be undone. Your account and all data will be permanently deleted.</div>
+      </div>
+      <button class="sheet-btn" onclick="confirmDelete()">Yes, Delete My Account</button>
+    </div>
+    <button class="sheet-cancel-btn" onclick="hideSheet()">Cancel</button>
+  </div>
+</div>
+
 <script>
-  const starLabels = ['', 'Very Poor 😞', 'Poor 😕', 'Average 😐', 'Good 😊', 'Excellent 🤩'];
-  const starEmojis = ['', '⭐', '⭐⭐', '⭐⭐⭐', '⭐⭐⭐⭐', '⭐⭐⭐⭐⭐'];
+  let checked = false;
 
-  document.querySelectorAll('.star-group input').forEach(input => {
-    input.addEventListener('change', function () {
-      const val = parseInt(this.value);
-      document.getElementById('starHint').textContent = starLabels[val] || 'Select a rating';
-    });
-  });
-
-  document.getElementById('reviewForm').addEventListener('submit', function (e) {
-    const name   = document.getElementById('name').value.trim();
-    const email  = document.getElementById('email').value.trim();
-    const puan   = document.querySelector('input[name="Rating"]:checked');
-    const review = document.getElementById('review').value.trim();
-
-    if (!name || !email) { e.preventDefault(); alert('Please fill in the name and email fields.'); return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { e.preventDefault(); alert('Please enter a valid email address.'); return; }
-    if (!puan) { e.preventDefault(); alert('Please select a rating.'); return; }
-    if (!review) { e.preventDefault(); alert('Please write your review.'); return; }
-
-    document.getElementById('hiddenSubject').value = 'New Review - ' + name + ' (' + puan.value + ')';
-    document.getElementById('hiddenReplyto').value = email;
-
-    sessionStorage.setItem('reviewStars', puan.value.charAt(0));
-
-    const btn = document.getElementById('submitBtn');
-    btn.textContent = 'Sending...';
-    btn.disabled = true;
-  });
-
-  if (new URLSearchParams(location.search).get('sent') === '1') {
-    document.getElementById('formView').style.display    = 'none';
-    document.getElementById('successView').style.display = 'block';
-    const savedStars = sessionStorage.getItem('reviewStars');
-    if (savedStars) {
-      const n = parseInt(savedStars);
-      document.getElementById('successStars').textContent = starEmojis[n] || '⭐⭐⭐⭐⭐';
+  function togglePassword() {
+    const inp = document.getElementById('pwInput');
+    const ico = document.getElementById('eyeIcon');
+    if (inp.type === 'password') {
+      inp.type = 'text';
+      ico.innerHTML = `<path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>`;
+    } else {
+      inp.type = 'password';
+      ico.innerHTML = `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>`;
     }
   }
-</script>
 
+  function toggleCheck() {
+    checked = !checked;
+    document.getElementById('checkbox').classList.toggle('checked', checked);
+    updateBtn();
+  }
+
+  ['name','email','pwInput'].forEach(id => {
+    document.getElementById(id).addEventListener('input', updateBtn);
+  });
+
+  function updateBtn() {
+    const name  = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const pw    = document.getElementById('pwInput').value.trim();
+    const valid = name && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && pw.length >= 1 && checked;
+    document.getElementById('deleteBtn').disabled = !valid;
+  }
+
+  function showSheet() {
+    const name  = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const pw    = document.getElementById('pwInput').value.trim();
+    if (!name)  { alert('Please enter your full name.'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { alert('Please enter a valid email address.'); return; }
+    if (!pw)    { alert('Please enter your password.'); return; }
+    if (!checked) { alert('Please confirm the deletion.'); return; }
+    document.getElementById('hiddenSubject').value = 'Account Deletion – ' + name;
+    document.getElementById('hiddenReplyto').value = email;
+    document.getElementById('overlay').classList.add('visible');
+  }
+
+  function hideSheet() { document.getElementById('overlay').classList.remove('visible'); }
+  function bgClick(e)  { if (e.target === document.getElementById('overlay')) hideSheet(); }
+
+  function confirmDelete() {
+    hideSheet();
+    document.getElementById('deleteForm').submit();
+    document.getElementById('formView').style.display    = 'none';
+    document.getElementById('successView').style.display = 'block';
+  }
+</script>
 </body>
 </html>
